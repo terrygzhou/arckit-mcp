@@ -33,6 +33,7 @@ from arckit_mcp.gates import GATE_TIERS
 from arckit_mcp.handoffs import HANDOFFS
 from arckit_mcp.intake import COVERAGE, INTAKE
 from arckit_mcp.source_root import resolve_source_root
+from arckit_mcp.archimate import emit_archimate, build_puml, check_self_contained
 
 mcp = FastMCP("arckit")
 
@@ -834,6 +835,34 @@ def _register_meta_tools() -> None:
     ) -> dict:
         """Seed a new project tree with pre-project context."""
         return seed_context(project_name, goals, constraints, context_folder)
+
+    @mcp.tool(
+        name="arckit.emit_archimate",
+        description=(
+            "Emit an ArchiMate diagram as a generated artefact: builds the "
+            "PlantUML source (pinned ArchiMate stdlib), renders it to a "
+            "self-contained SVG via the pinned PlantUML jar, verifies "
+            "self-containment, and persists the SVG to "
+            "projects/{project_id}/diagrams/ARC-{pid}-ARCH-{NNN}-v1.0.svg. "
+            "Returns the inline PlantUML source (embed it in the ARCH "
+            "markdown artefact), the SVG path, and render/self-containment "
+            "status. Rendering degrades gracefully when Java/jar is "
+            "unavailable."
+        ),
+    )
+    def arckit_emit_archimate(
+        project_id: str,
+        title: str,
+        elements: list[dict],
+        relationships: list[dict] | None = None,
+        layout: str = "top_down",
+        sequence: int | None = None,
+        render: bool = True,
+    ) -> dict:
+        """Emit an ArchiMate diagram artefact."""
+        return emit_archimate(
+            project_id, title, elements, relationships, layout, sequence, render
+        )
 
 
 def _register_command_tools() -> None:
