@@ -9,7 +9,6 @@ Covers:
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -85,7 +84,7 @@ class TestFrameworkToolRegistration:
         tm = server.mcp._tool_manager
         tool = next(t for t in tm._tools.values() if t.name == "arckit.agent_check_registry_coverage")
         # 'codes' must be a list; a bare string violates the schema
-        with pytest.raises(Exception):
+        with pytest.raises(Exception):  # noqa: B017 — FastMCP validation error type varies
             asyncio.run(tool.run({"codes": "not-a-list", "mandatory": ["AGENT-DESIGN"]}))
 
     def test_default_parameter_is_optional(self, server):
@@ -128,11 +127,10 @@ class TestFrameworkDispatch:
 
     def test_schema_error_missing_schema(self):
         """Calling a tool whose schema file is absent raises SchemaError."""
-        from arckit_mcp.frameworks import call_tool, SchemaError
         # Use a framework+tool that has no schema file to exercise this path,
         # or call with a schema that is intentionally missing.
         # The registry tools all have schemas, so instead call load_schema
         # with a bogus name to prove the error type is correct.
-        from arckit_mcp.frameworks import load_schema
+        from arckit_mcp.frameworks import SchemaError, load_schema
         with pytest.raises(SchemaError):
             load_schema("nonexistent-schema.json")

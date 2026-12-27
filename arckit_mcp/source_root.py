@@ -22,7 +22,6 @@ from __future__ import annotations
 import importlib
 import os
 from pathlib import Path
-from typing import Optional
 
 __all__ = ["resolve_source_root"]
 
@@ -43,7 +42,7 @@ def _looks_like_source_root(path: Path) -> bool:
         return False
 
 
-def _from_env() -> Optional[Path]:
+def _from_env() -> Path | None:
     """Tier 1: the ``ARCKIT_SOURCE_ROOT`` env var, if valid."""
     raw = os.environ.get("ARCKIT_SOURCE_ROOT")
     if not raw:
@@ -54,7 +53,7 @@ def _from_env() -> Optional[Path]:
     return None
 
 
-def _from_arckit_package() -> Optional[Path]:
+def _from_arckit_package() -> Path | None:
     """Tier 2: ``import arckit`` + walk up from ``arckit.__file__``."""
     try:
         arckit = importlib.import_module("arckit")
@@ -70,19 +69,19 @@ def _from_arckit_package() -> Optional[Path]:
     return None
 
 
-def _resolve() -> Optional[Path]:
+def _resolve() -> Path | None:
     """Run the three tiers once; never raises."""
     for tier in (_from_env, _from_arckit_package):
         try:
             result = tier()
-        except Exception:
+        except Exception:  # noqa: BLE001 — fall through to the next tier
             result = None
         if result is not None:
             return result
     return None
 
 
-def resolve_source_root() -> Optional[Path]:
+def resolve_source_root() -> Path | None:
     """Return the arc-kit source root, or ``None`` if unavailable.
 
     The result is computed once per process (at module import) and cached;

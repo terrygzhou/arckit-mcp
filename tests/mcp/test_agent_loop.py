@@ -42,7 +42,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import arckit_mcp.server as server
+from arckit_mcp import server
 from arckit_mcp.server import (
     check_gates,
     next_step,
@@ -50,7 +50,6 @@ from arckit_mcp.server import (
     run_command,
     seed_context,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures: helper to persist an artefact quickly (mirrors what the agent

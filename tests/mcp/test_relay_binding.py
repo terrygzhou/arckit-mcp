@@ -38,7 +38,7 @@ def test_every_relay_tool_relays_its_own_command() -> None:
     relays = _relay_tools()
     checked = 0
     for key in sorted(GATE_TIERS):
-        plugin, name = key.split("/", 1)
+        _plugin, name = key.split("/", 1)
         tname = f"arckit.{name.replace('-', '_')}"
         assert tname in relays, f"no relay tool registered for {tname}"
         payload = relays[tname](project_id="999")
@@ -61,7 +61,7 @@ def test_no_relay_shares_a_closure_cell() -> None:
     """
     relays = _relay_tools()
     for key in sorted(GATE_TIERS):
-        plugin, name = key.split("/", 1)
+        _plugin, name = key.split("/", 1)
         tname = f"arckit.{name.replace('-', '_')}"
         fn = relays.get(tname)
         if fn is None:

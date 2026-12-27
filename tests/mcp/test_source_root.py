@@ -22,7 +22,6 @@ import pytest
 
 import arckit_mcp.source_root as source_root_mod
 from arckit_mcp import resolve_source_root
-from arckit_mcp.source_root import resolve_source_root as _direct_import
 
 _UNSET = source_root_mod._UNSET
 _RESET = getattr(source_root_mod, "_reset_for_tests", None)
@@ -213,7 +212,6 @@ def test_caching_none_result_is_cached(tmp_path, monkeypatch):
             probes["count"] += 1
         return real_is_dir(self)
 
-    import arckit_mcp.source_root as mod
 
     monkeypatch.setattr(Path, "is_dir", counting_is_dir)
 

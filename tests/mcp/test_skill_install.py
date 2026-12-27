@@ -16,11 +16,8 @@ importable.
 
 from __future__ import annotations
 
-import shutil
 import subprocess
 from pathlib import Path
-
-import pytest
 
 _ROOT = Path(__file__).resolve().parents[2]
 _INSTALLER = _ROOT / "scripts" / "install-skill.sh"
@@ -100,7 +97,7 @@ class TestSkillInstall:
         skill_root = tmp_path / "skills"
         skill_root.mkdir()
 
-        wrapper = tmp_path / "ln-fail"
+        tmp_path / "ln-fail"
         # Pre-create the target entries as regular files so `rm -rf` then
         # `ln -s` would work normally — to force the copy path, instead run the
         # installer with a source that makes ln -s fail: a dangling target path
