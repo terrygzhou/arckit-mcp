@@ -39,8 +39,7 @@ from __future__ import annotations
 
 import json
 import re
-
-import pytest
+from pathlib import Path
 
 from arckit_mcp.intake import COVERAGE, INTAKE
 
@@ -193,7 +192,7 @@ class TestServerIntakeLookup:
             assert "placeholder" in q["hint"].lower() or "Feeds" in q["hint"]
 
     def test_intake_payload_never_empty(self):
-        from arckit_mcp.server import _command_doc_types, _intake_questions
+        from arckit_mcp.server import _intake_questions
 
         # Every command with registry doc-type codes keeps a non-empty list.
         for name in ("requirements", "transition-architecture",

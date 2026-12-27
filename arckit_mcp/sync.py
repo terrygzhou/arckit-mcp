@@ -21,9 +21,6 @@ the script auto-discovers the tree from the ``arckit`` package location.
 from __future__ import annotations
 
 import argparse
-import importlib
-import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -32,7 +29,7 @@ from pathlib import Path
 def _find_source_root() -> Path:
     """Locate the installed ArcKit source tree."""
     try:
-        import arckit  # noqa: F401
+        import arckit
     except ImportError:
         raise SystemExit(
             "arckit package not found. Install it with `pip install arckit` "
@@ -48,6 +45,11 @@ def _find_source_root() -> Path:
             if (candidate / "plugins" / "arckit-claude").is_dir():
                 root = candidate
                 break
+        else:
+            raise SystemExit(
+                "Could not locate plugins/arckit-claude above "
+                f"{arckit.__file__!r}; pass --source-root explicitly."
+            )
     return root
 
 
@@ -77,6 +79,7 @@ def sync_generated(sources_root: Path) -> None:
         print(f"sync: regenerating {out_path.name} ...")
         result = subprocess.run(
             [sys.executable, str(script), str(out_path)],
+            check=False,
             capture_output=True,
             text=True,
         )
@@ -101,6 +104,7 @@ def sync_generated(sources_root: Path) -> None:
     print(f"sync: regenerating {local_frameworks.as_posix()} ...")
     result = subprocess.run(
         [sys.executable, str(evidence_script), str(local_frameworks)],
+        check=False,
         capture_output=True,
         text=True,
     )

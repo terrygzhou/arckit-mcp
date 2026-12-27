@@ -11,7 +11,7 @@ Covered:
 
 from __future__ import annotations
 
-import arckit_mcp.server as server
+from arckit_mcp import server
 from arckit_mcp.server import next_step
 
 

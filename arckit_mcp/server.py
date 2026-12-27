@@ -46,10 +46,27 @@ _ARTIFACT_RE = re.compile(
 )
 
 
+_PROJECT_ID_RE = re.compile(r"^\d{1,3}$")
+_COMMAND_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def _normalize_project_id(project_id: str) -> str:
+    """Validate *project_id* and return its canonical 3-digit form.
+
+    Project ids are minted as bare 3-digit numbers (``001``..``999``).
+    Accepting anything else here would let ``../`` or ``/`` segments in a
+    client-supplied id escape ``projects/`` (path traversal), so reject
+    non-digit ids instead of joining them into a path.
+    """
+    if not isinstance(project_id, str) or not _PROJECT_ID_RE.match(project_id):
+        raise ValueError(f"Invalid project_id {project_id!r}: expected 1-3 digits")
+    return project_id.zfill(3)
+
+
 def _project_dir(project_id: str, root: str | None = None) -> Path:
     """Resolve ``projects/{project_id}/`` relative to *root* (default cwd)."""
     base = Path(root) if root else Path.cwd()
-    return base / "projects" / project_id
+    return base / "projects" / _normalize_project_id(project_id)
 
 
 def _artifact_exists(code: str, project_id: str, root: str | None = None) -> bool:
@@ -68,8 +85,7 @@ def _artifact_exists(code: str, project_id: str, root: str | None = None) -> boo
     if sub:
         candidates.append(pdir / sub)
     candidates.append(pdir)
-    prefix = f"ARC-{project_id}-{code}"
-    pfx = project_id.split("-")[0]
+    pfx = _normalize_project_id(project_id)
     for cdir in candidates:
         if not cdir.is_dir():
             continue
@@ -157,6 +173,10 @@ def _resolve_command_content(command: str, source_root: Path | None) -> dict:
 
     key = _command_key(command)
     plugin, name = key.split("/", 1)
+    # Keys come from the generated GATE_TIERS table, but guard anyway:
+    # a slash or dot-segment here would let the name escape commands/.
+    if not _COMMAND_NAME_RE.match(plugin) or not _COMMAND_NAME_RE.match(name):
+        return {"available": False, "reason": f"Invalid command key: {key!r}"}
     cmd_file = source_root / "plugins" / plugin / "commands" / f"{name}.md"
     if not cmd_file.is_file():
         # Unknown command (or plugin without a source tree): degrade to the
@@ -186,6 +206,10 @@ def _resolve_command_content(command: str, source_root: Path | None) -> dict:
             candidates = [target]
         else:
             candidates = [target, Path(str(target) + ".md")]
+        # A token such as ``../../config`` must not escape the plugin
+        # dir (the command markdown is data, not a trusted path).
+        base = plugin_dir.resolve()
+        candidates = [c for c in candidates if c.resolve().is_relative_to(base)]
         existing = next((c for c in candidates if c.is_file()), None)
 
         first_segment = token.split("/", 1)[0]
@@ -268,11 +292,14 @@ def check_gates(command: str, project_id: str) -> dict:
             # escalate its tier to MANDATORY if the soft-gate says
             # the input is MANDATORY (soft-gate tier wins on collision).
             for g in gates:
-                if g["code"] == entry["code"]:
-                    if entry["tier"] == "MANDATORY" and g["tier"] != "MANDATORY":
-                        g["tier"] = "MANDATORY"
-                        if g["status"] == "open":
-                            blocked = True
+                if (
+                    g["code"] == entry["code"]
+                    and entry["tier"] == "MANDATORY"
+                    and g["tier"] != "MANDATORY"
+                ):
+                    g["tier"] = "MANDATORY"
+                    if g["status"] == "open":
+                        blocked = True
             continue
         gates.append(entry)
         seen.add(entry["code"])
@@ -392,7 +419,19 @@ def seed_context(
         {"error": str, "project_id": None}
     """
     root = Path.cwd()
+    if not isinstance(project_name, str) or not project_name.strip():
+        return {"error": "Project name must not be empty", "project_id": None}
     slug = _slugify(project_name)
+    if not re.search(r"[a-z0-9]", slug):
+        return {"error": f"Project name {project_name!r} has no slugifiable characters", "project_id": None}
+    # Validate the context folder BEFORE minting anything, so a bad
+    # path does not leave an orphaned project dir (and its .meta
+    # sidecar) behind that blocks re-seeding the same name.
+    src: Path | None = None
+    if context_folder:
+        src = Path(context_folder)
+        if not src.is_dir():
+            return {"error": f"Context folder not found: {context_folder}", "project_id": None}
     projects_root = root / "projects"
     projects_root.mkdir(parents=True, exist_ok=True)
 
@@ -419,7 +458,10 @@ def seed_context(
             m = re.match(r"^(\d{3})", d.name)
             if m:
                 taken.add(m.group(1))
-    pid = f"{next(i for i in range(1, 1000) if f'{i:03d}' not in taken):03d}"
+    free = next((i for i in range(1, 1000) if f"{i:03d}" not in taken), None)
+    if free is None:
+        return {"error": "All project ids (001-999) are in use", "project_id": None}
+    pid = f"{free:03d}"
 
     target = projects_root / pid
     (target / "external").mkdir(parents=True)
@@ -442,21 +484,27 @@ def seed_context(
     # Context folder import
     files_imported = 0
     context_index: str | None = None
-    if context_folder:
-        src = Path(context_folder)
-        if not src.is_dir():
-            return {"error": f"Context folder not found: {context_folder}", "project_id": None}
+    if src is not None:
         ext_dir = target / "external"
         ext_dir.mkdir(parents=True, exist_ok=True)
-        # Copy all files, preserving subdirectory structure
+        # Copy all files, preserving subdirectory structure. A symlink
+        # inside the folder pointing outside it would otherwise pull
+        # unrelated files in; skip those rather than following them.
+        src_resolved = src.resolve()
         imported_names: list[str] = []
         for f in sorted(src.rglob("*")):
-            if f.is_file():
-                dest = ext_dir / f.relative_to(src)
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(f.read_bytes())
-                files_imported += 1
-                imported_names.append(str(f.relative_to(src)))
+            if not f.is_file():
+                continue
+            if not f.resolve().is_relative_to(src_resolved):
+                continue
+            rel = f.relative_to(src)
+            dest = ext_dir / rel
+            if not dest.resolve().is_relative_to(ext_dir.resolve()):
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(f.read_bytes())
+            files_imported += 1
+            imported_names.append(str(rel))
         if imported_names:
             lines = ["# External Context Index\n"]
             for name in imported_names:
@@ -569,7 +617,7 @@ def _command_doc_types(key: str) -> list[str]:
     to the gate codes the command reads. This keeps the function pure and
     registry-driven.
     """
-    plugin, name = key.split("/", 1)
+    _plugin, name = key.split("/", 1)
     # Direct name → code mapping for the well-known commands.
     name_map = {
         "requirements": ["REQ"],
@@ -681,7 +729,16 @@ def persist_intake(project_id: str, command: str) -> dict:
     # (tests/mcp/test_intake.py) — ``discovery`` → ``discovery.json``
     # is the canonical example — and by the read-only shape of this
     # function (never writes to ``.arckit/intake/``).
-    stem = command.replace("_", "-")
+    stem = command.replace("_", "-") if isinstance(command, str) else ""
+    if not _COMMAND_NAME_RE.match(stem):
+        return {
+            "project_id": project_id,
+            "command": command,
+            "found": False,
+            "answers": None,
+            "path": ".arckit/intake/",
+            "error": f"Invalid command name {command!r}",
+        }
     path = Path(".arckit") / "intake" / f"{stem}.json"
     result = {
         "project_id": project_id,
@@ -718,16 +775,27 @@ def persist_artifact(
             ),
             "written": False,
         }
-    pid = project_id.zfill(3)
-    pdir = _project_dir(project_id)
+    try:
+        pid = _normalize_project_id(project_id)
+    except ValueError as exc:
+        return {"error": str(exc), "written": False}
+    pdir = _project_dir(pid)
     sub = SUBDIR_MAP.get(code)
     outdir = pdir / sub if sub else pdir
+    # Generated SUBDIR_MAP values are plain dir names; keep a stray
+    # ``..`` or absolute entry from escaping the project dir.
+    if outdir.resolve().parent != pdir.resolve() and outdir != pdir:
+        return {"error": f"Invalid subdir for {code}: {sub!r}", "written": False}
+    if code in MULTI_INSTANCE_TYPES and sequence is not None and (
+        isinstance(sequence, bool) or not isinstance(sequence, int) or not 1 <= sequence <= 999
+    ):
+        return {"error": f"Sequence must be an integer 1-999, got {sequence!r}", "written": False}
     outdir.mkdir(parents=True, exist_ok=True)
 
     if code in MULTI_INSTANCE_TYPES:
         if sequence is None:
             sequence = _next_sequence(outdir, code, pid)
-        filename = f"ARC-{pid}-{code}-{int(sequence):03d}-v1.0.md"
+        filename = f"ARC-{pid}-{code}-{sequence:03d}-v1.0.md"
     else:
         filename = f"ARC-{pid}-{code}-v1.0.md"
 
@@ -737,8 +805,9 @@ def persist_artifact(
 
 
 def _next_sequence(outdir: Path, code: str, pid: str) -> int:
-    prefix = f"ARC-{pid}-{code}-"
     best = 0
+    if not outdir.is_dir():
+        return 1
     for f in outdir.iterdir():
         m = re.match(
             rf"^ARC-{pid}-{code}-(\d{{3}})-v\d+\.\d+\.md$", f.name
@@ -860,7 +929,7 @@ def _register_command_tools() -> None:
             def relay(project_id: str) -> dict:
                 """Relay the command's intake questions and gate status."""
                 return run_command(cmd, project_id)
-            relay.__name__ = tool_name.replace(".", "_")
+            relay.__name__ = tool_name.replace(".", "_")  # noqa: B023
             return relay
 
         mcp.add_tool(_make_relay(name), name=tool_name, description=desc)
@@ -883,10 +952,12 @@ def _register_framework_tools() -> None:
     on ``mcp`` so FastMCP validates arguments against the schema
     before dispatching to ``frameworks.call_tool``.
     """
-    from arckit_mcp.frameworks import FRAMEWORK_TOOLS, call_tool
-    from mcp.server.fastmcp.utilities.func_metadata import WithJsonSchema
-    from typing import Annotated as _Ann
     import json as _json
+    from typing import Annotated as _Ann
+
+    from mcp.server.fastmcp.utilities.func_metadata import WithJsonSchema
+
+    from arckit_mcp.frameworks import FRAMEWORK_TOOLS, call_tool
 
     _JTYPE = {
         "string": str,
@@ -906,22 +977,27 @@ def _register_framework_tools() -> None:
             # Build function source from the JSON schema.
             param_src: list[str] = []
             for pname, pschema in schema.get("properties", {}).items():
+                # Parameter names become Python identifiers in the
+                # generated signature; a schema key that is not one
+                # would break the compile below.
+                if not pname.isidentifier():
+                    raise ValueError(f"Framework tool {tname!r}: bad parameter name {pname!r}")
                 ptype = _JTYPE.get(pschema.get("type", "object"), dict)
                 is_required = pname in schema.get("required", [])
                 default = pschema.get("default")
                 # Use repr() so embedded Python literals survive
                 # inspect.signature(eval_str=True).
-                ann = f"_Ann[{ptype.__name__}, WithJsonSchema({repr(pschema)})]"
+                ann = f"_Ann[{ptype.__name__}, WithJsonSchema({pschema!r})]"
                 if is_required:
                     param_src.append(f"{pname}: {ann}")
                 elif default is not None:
-                    param_src.append(f"{pname}: {ann} = {repr(default)}")
+                    param_src.append(f"{pname}: {ann} = {default!r}")
                 else:
                     param_src.append(f"{pname}: {ann} = None")
 
             body_lines = [
                 f"kwargs = {{{', '.join(f'{k!r}: {k}' for k in schema.get('properties', {}))}}}",
-                f"return call_tool({repr(fw_name)}, {repr(tname)}, kwargs)",
+                f"return call_tool({fw_name!r}, {tname!r}, kwargs)",
             ]
             fn_src = (
                 f"def {tname}({', '.join(param_src)}) -> dict:\n"
@@ -930,7 +1006,9 @@ def _register_framework_tools() -> None:
 
             ns = {"_Ann": _Ann, "WithJsonSchema": WithJsonSchema,
                   "call_tool": call_tool, "_json": _json}
-            exec(compile(fn_src, f"<framework:{tname}>", "exec"), ns)
+            # Generated from the vendored FRAMEWORK_TOOLS table (data,
+            # not user input) — exec is the registration mechanism.
+            exec(compile(fn_src, f"<framework:{tname}>", "exec"), ns)  # noqa: S102
             fn = ns[tname]
 
             # Use add_tool directly so FastMCP introspects the typed

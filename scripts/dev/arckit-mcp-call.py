@@ -6,8 +6,13 @@
 #   1. $ARCKIT_MCP_BIN (if set)
 #   2. <repo>/.venv/bin/arckit-mcp (venv install)
 #   3. PATH
-import json, os, shutil, subprocess, sys
+import json
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
+
 
 def _find_bin() -> str:
     env = os.environ.get("ARCKIT_MCP_BIN")
@@ -20,7 +25,7 @@ def _find_bin() -> str:
     found = shutil.which("arckit-mcp")
     if found:
         return found
-    sys.exit(f"arckit-mcp binary not found; set ARCKIT_MCP_BIN or activate the venv")
+    sys.exit("arckit-mcp binary not found; set ARCKIT_MCP_BIN or activate the venv")
 
 BIN = _find_bin()
 tool = sys.argv[1] if len(sys.argv) > 1 else 'arckit.check_gates'
