@@ -1,0 +1,48 @@
+name: staging
+
+# Staging only. Builds the container from the pushed commit, smoke-tests
+# it over stdio (health + one tools/call), and tags the image
+# arckit-mcp:staging-<sha>. No registry push and no production deploy:
+# production lands by Terry's decision after in_review.
+on:
+  push:
+    branches:
+      - agent/devops-engineer/eywa-411
+      - staging
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest 'mcp>=1.0.0,<2'
+      - run: python -m pytest tests/ -q
+
+  staging:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose
+        run: docker compose -f docker-compose.staging.yml config -q
+      - name: Build staging image
+        run: docker build -t arckit-mcp:staging-${{ github.sha }} .
+      - name: Health check (initialize + tools/list)
+        run: >-
+          docker run --rm --entrypoint python
+          arckit-mcp:staging-${{ github.sha }}
+          scripts/dev/mcp_smoke.py --health-only
+      - name: Smoke call (arckit.check_gates)
+        run: >-
+          docker run --rm --entrypoint python
+          arckit-mcp:staging-${{ github.sha }}
+          scripts/dev/mcp_smoke.py
+      - name: Report staging image
+        run: echo "STAGING_IMAGE=arckit-mcp:staging-${{ github.sha }}"

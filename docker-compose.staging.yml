@@ -1,0 +1,31 @@
+# Staging only — production is deployed separately by Terry's decision.
+#
+#   STAGING_IMAGE_TAG=<sha> docker compose -f docker-compose.staging.yml up -d
+#   docker compose -f docker-compose.staging.yml ps        # health: healthy
+#   docker compose -f docker-compose.staging.yml down -v
+#
+# The server speaks MCP over stdio (no HTTP port to publish). Clients
+# attach as a stdio child (gateway / MCP client) to a running container;
+# state (projects/) lives in the staging-data volume at /data.
+services:
+  arckit-mcp-staging:
+    build: .
+    image: arckit-mcp:staging-${STAGING_IMAGE_TAG:-local}
+    container_name: arckit-mcp-staging
+    # stdio server exits on EOF; keep stdin open so it stays up for clients.
+    stdin_open: true
+    working_dir: /data
+    read_only: true
+    volumes:
+      - staging-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "/app/scripts/dev/mcp_smoke.py", "--health-only"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  staging-data:
+    name: arckit-mcp-staging-data
