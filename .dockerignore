@@ -1,0 +1,12 @@
+.git
+.gitignore
+.dsh
+.multica
+.paperclip
+__pycache__
+*.pyc
+.venv
+tests
+openspec
+docs
+projects
