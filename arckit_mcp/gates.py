@@ -2,7 +2,7 @@
 
 DO NOT EDIT BY HAND. This file is regenerated from the ``MANDATORY`` /
 ``RECOMMENDED`` / ``OPTIONAL`` prerequisite blocks in the command markdown
-bodies under ``plugins/arckit-{claude,oaa,it4it,togaf-adm}/commands/`` by
+bodies under ``plugins/arckit-{claude,oaa,it4it,togaf-adm,zachman}/commands/`` by
 ``scripts/generate-mcp-gates.py``.
 
 Shape: ``GATE_TIERS[command][code] = tier`` where tier is one of
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 
 GATE_TIERS: dict = {
+    "arckit-claude/adm-phase-map": {},
     "arckit-claude/adr": {
         "PRIN": "MANDATORY",
         "REQ": "MANDATORY",
@@ -21,6 +22,7 @@ GATE_TIERS: dict = {
         "STKE": "OPTIONAL",
         "WARD": "OPTIONAL",
     },
+    "arckit-claude/adr-lifecycle": {},
     "arckit-claude/ai-playbook": {
         "DATA": "RECOMMENDED",
         "DPIA": "OPTIONAL",
@@ -364,6 +366,25 @@ GATE_TIERS: dict = {
         "STKE": "MANDATORY",
         "WARD": "RECOMMENDED",
     },
+    "arckit-claude/strategy-plan": {},
+    "arckit-claude/strategy-planner": {},
+    "arckit-claude/strategy-reconcile": {},
+    "arckit-claude/strategy-roadmap": {
+        "BMM": "OPTIONAL",
+        "RISK": "OPTIONAL",
+        "ROAD": "RECOMMENDED",
+        "SOBC": "OPTIONAL",
+        "STRAT": "RECOMMENDED",
+        "WARD": "OPTIONAL",
+    },
+    "arckit-claude/strategy-umbrella": {
+        "BMM": "RECOMMENDED",
+        "RISK": "OPTIONAL",
+        "ROAD": "RECOMMENDED",
+        "SOBC": "RECOMMENDED",
+        "STRAT": "RECOMMENDED",
+        "WARD": "OPTIONAL",
+    },
     "arckit-claude/tcop": {
         "AIPB": "OPTIONAL",
         "DIAG": "RECOMMENDED",
@@ -546,4 +567,11 @@ GATE_TIERS: dict = {
         "GAPA": "MANDATORY",
         "ROAD": "RECOMMENDED",
     },
+    "arckit-zachman/zachman": {},
+    "arckit-zachman/zachman-how": {},
+    "arckit-zachman/zachman-what": {},
+    "arckit-zachman/zachman-when": {},
+    "arckit-zachman/zachman-where": {},
+    "arckit-zachman/zachman-who": {},
+    "arckit-zachman/zachman-why": {},
 }

@@ -154,7 +154,7 @@ ARCKIT_MCP_DEV=1 curl -fsSL https://raw.githubusercontent.com/terrygzhou/arckit-
 ## Using with ArcKit
 
 The server exposes the ArcKit governance harness as MCP tools so an agent can
-drive the harness without knowing its 101 commands and templates.
+drive the harness without knowing its 115 commands and templates.
 The agent never reads the command markdown itself — the server acts as a
 *prompt relay*: it tells the agent which gates are open, what to answer, and
 where to write the result, and the agent does the actual document generation
@@ -178,7 +178,7 @@ governance logic, so the agent never has to know the command graph by heart:
 | `arckit.persist_artifact` | Write a generated artifact into the project tree. Multi-instance types (ADR, DIAG, …) get the next sequence number when `sequence` is omitted. |
 
 **Per-command tools** — one `arckit.{command}` tool per ArcKit command
-(101 of them), e.g. `arckit.strategy`, `arckit.risk`, `arckit.roadmap`,
+(115 of them), e.g. `arckit.strategy`, `arckit.risk`, `arckit.roadmap`,
 `arckit.it4it_value_network`. Each returns:
 
 - `intake` — the intake questions to answer,
@@ -228,7 +228,7 @@ same bare `projects/{project_id}/` directory.
 
 Say an agent is asked: "Design a security architecture strategy for our
 platform that must comply with the Australian government's IRAP / Protective
-Security Framework." The agent never needs to know ArcKit has 101 commands
+Security Framework." The agent never needs to know ArcKit has 115 commands
 — it just follows the loop above.
 
 1. `arckit.seed_context` with the goal (PSF-aligned security strategy) and a

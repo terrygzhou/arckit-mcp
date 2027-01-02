@@ -2,7 +2,7 @@
 
 ``_command_doc_types`` (server.py) resolves a command's doc-type codes via the
 hand-maintained ``name_map`` / ``overlay_map``. When a command is not in either
-map (the F3 "silent gap" — most of the 101 commands), the *documented* behavior
+map (the F3 "silent gap" — most of the 115 commands), the *documented* behavior
 is to fall back to the gate codes the command reads (its non-OPTIONAL
 ``GATE_TIERS`` keys). These tests pin that the fallback is implemented, so a
 future regression that re-introduces a bare ``return []`` — and thus a bare

@@ -2,7 +2,7 @@
 
 DO NOT EDIT BY HAND. This file is regenerated from the ``handoffs:``
 frontmatter in the command markdown under
-``plugins/arckit-{claude,oaa,it4it,togaf-adm}/commands/`` by
+``plugins/arckit-{claude,oaa,it4it,togaf-adm,zachman}/commands/`` by
 ``scripts/generate-mcp-handoffs.py``.
 
 Shape: ``HANDOFFS[command] = [(target, condition_text, condition_code), ...]``.
@@ -15,6 +15,12 @@ from __future__ import annotations
 
 
 HANDOFFS: dict = {
+    "arckit-claude/adm-phase-map": [
+        ("strategy-plan", "", ""),
+        ("strategy-roadmap", "", ""),
+        ("roadmap", "", ""),
+        ("pages", "", ""),
+    ],
     "arckit-claude/adr": [
         ("hld-review", "", ""),
         ("diagram", "", ""),
@@ -111,6 +117,11 @@ HANDOFFS: dict = {
         ("roadmap", "", ""),
         ("strategy", "", ""),
     ],
+    "arckit-claude/principles-compliance": [
+        ("diagram", "If the remediation plan involves architectural changes that would benefit from a visual", ""),
+        ("risk", "If any Critical or High violations have no owner or target date", ""),
+        ("review", "If overall compliance score is below 80%", ""),
+    ],
     "arckit-claude/requirements": [
         ("data-model", "DR-xxx data requirements were generated", ""),
         ("research", "", ""),
@@ -169,6 +180,36 @@ HANDOFFS: dict = {
         ("requirements", "", ""),
         ("roadmap", "", ""),
         ("diagram", "", ""),
+    ],
+    "arckit-claude/strategy-planner": [
+        ("strategy", "", ""),
+        ("strategy-plan", "", ""),
+        ("roadmap", "", ""),
+        ("strategy-roadmap", "", ""),
+        ("backlog", "", ""),
+        ("traceability", "", ""),
+        ("adr-lifecycle", "", ""),
+        ("strategy-reconcile", "", ""),
+        ("pages", "", ""),
+    ],
+    "arckit-claude/strategy-reconcile": [
+        ("strategy-plan", "", ""),
+        ("strategy-roadmap", "", ""),
+        ("roadmap", "", ""),
+        ("backlog", "", ""),
+        ("traceability", "", ""),
+    ],
+    "arckit-claude/strategy-roadmap": [
+        ("requirements", "", ""),
+        ("plan", "", ""),
+        ("backlog", "", ""),
+        ("traceability", "", ""),
+    ],
+    "arckit-claude/strategy-umbrella": [
+        ("strategy", "", ""),
+        ("roadmap", "", ""),
+        ("backlog", "", ""),
+        ("traceability", "", ""),
     ],
     "arckit-claude/template-builder": [
         ("customize", "User wants to customize an existing template rather than build a new one", ""),
@@ -294,5 +335,43 @@ HANDOFFS: dict = {
     "arckit-togaf-adm/transition-architecture": [
         ("architecture-board", "", ""),
         ("architecture-change", "", ""),
+    ],
+    "arckit-zachman/zachman": [
+        ("zachman-what", "", ""),
+        ("zachman-how", "", ""),
+        ("zachman-where", "", ""),
+        ("zachman-who", "", ""),
+        ("zachman-when", "", ""),
+        ("zachman-why", "", ""),
+    ],
+    "arckit-zachman/zachman-how": [
+        ("zachman", "", ""),
+        ("zachman-what", "", ""),
+        ("zachman-when", "", ""),
+    ],
+    "arckit-zachman/zachman-what": [
+        ("zachman", "", ""),
+        ("zachman-how", "", ""),
+        ("data-model", "", ""),
+    ],
+    "arckit-zachman/zachman-when": [
+        ("zachman", "", ""),
+        ("zachman-how", "", ""),
+        ("roadmap", "", ""),
+    ],
+    "arckit-zachman/zachman-where": [
+        ("zachman", "", ""),
+        ("zachman-who", "", ""),
+        ("zachman-when", "", ""),
+    ],
+    "arckit-zachman/zachman-who": [
+        ("zachman", "", ""),
+        ("zachman-how", "", ""),
+        ("stakeholders", "", ""),
+    ],
+    "arckit-zachman/zachman-why": [
+        ("zachman", "", ""),
+        ("zachman-how", "", ""),
+        ("bmm", "", ""),
     ],
 }

@@ -216,10 +216,6 @@ from __future__ import annotations
 #   - plugins/arckit-claude/plugins/it4it/templates/_partials/RENDERING.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/it4it/templates/_partials/document-control-uae.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/it4it/templates/_partials/document-control-uk.md: no resolvable doc-type code
-#   - plugins/arckit-claude/plugins/it4it/templates/it4it-consume-fulfil-template.md: no resolvable doc-type code
-#   - plugins/arckit-claude/plugins/it4it/templates/it4it-develop-test-template.md: no resolvable doc-type code
-#   - plugins/arckit-claude/plugins/it4it/templates/it4it-operate-assure-template.md: no resolvable doc-type code
-#   - plugins/arckit-claude/plugins/it4it/templates/it4it-strategy-portfolio-template.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/oaa/CHANGELOG.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/oaa/README.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/oaa/commands/agile-governance.md: no parseable questions under '## Intake Interview Questions'
@@ -237,7 +233,6 @@ from __future__ import annotations
 #   - plugins/arckit-claude/plugins/oaa/templates/_partials/RENDERING.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/oaa/templates/_partials/document-control-uae.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/oaa/templates/_partials/document-control-uk.md: no resolvable doc-type code
-#   - plugins/arckit-claude/plugins/oaa/templates/oaa-adm-lite-template.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/repo/CHANGELOG.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/repo/README.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/repo/commands/repo-audit.md: no resolvable doc-type code
@@ -420,6 +415,30 @@ from __future__ import annotations
 #   - plugins/arckit-claude/plugins/us/templates/us-privacy-pia-template.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/us/templates/us-sbom-eo-14028-template.md: no resolvable doc-type code
 #   - plugins/arckit-claude/plugins/us/templates/us-zero-trust-template.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/CHANGELOG.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/README.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/commands/zachman-how.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/commands/zachman-what.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/commands/zachman-when.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/commands/zachman-where.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/commands/zachman-who.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/commands/zachman-why.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/commands/zachman.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/references/bmm-reference.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/references/citation-instructions.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/references/intake-instructions.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/references/quality-checklist.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/references/zachman-reference.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/templates/_partials/RENDERING.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/templates/_partials/document-control-uae.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/templates/_partials/document-control-uk.md: no resolvable doc-type code
+#   - plugins/arckit-claude/plugins/zachman/templates/zachman-how-template.md: no parseable questions under '## Intake Interview Questions'
+#   - plugins/arckit-claude/plugins/zachman/templates/zachman-template.md: no parseable questions under '## Intake Interview Questions'
+#   - plugins/arckit-claude/plugins/zachman/templates/zachman-what-template.md: no parseable questions under '## Intake Interview Questions'
+#   - plugins/arckit-claude/plugins/zachman/templates/zachman-when-template.md: no parseable questions under '## Intake Interview Questions'
+#   - plugins/arckit-claude/plugins/zachman/templates/zachman-where-template.md: no parseable questions under '## Intake Interview Questions'
+#   - plugins/arckit-claude/plugins/zachman/templates/zachman-who-template.md: no parseable questions under '## Intake Interview Questions'
+#   - plugins/arckit-claude/plugins/zachman/templates/zachman-why-template.md: no parseable questions under '## Intake Interview Questions'
 
 INTAKE: dict = {
     "AAGI": {
@@ -639,6 +658,7 @@ COVERAGE: dict = {
     "OLA": "no-static-questions",
     "OPS": "no-static-questions",
     "PDPL": "no-static-questions",
+    "PHMAP": "no-static-questions",
     "PIA": "no-static-questions",
     "PLAN": "no-static-questions",
     "PLAT": "no-static-questions",
@@ -666,6 +686,9 @@ COVERAGE: dict = {
     "SOIA": "no-static-questions",
     "SOLN": "no-static-questions",
     "SOW": "no-static-questions",
+    "SPLN": "no-static-questions",
+    "SREC": "no-static-questions",
+    "SROAD": "no-static-questions",
     "STKE": "no-static-questions",
     "STORY": "no-static-questions",
     "STRAT": "no-static-questions",
@@ -685,6 +708,13 @@ COVERAGE: dict = {
     "WDOC": "no-static-questions",
     "WGAM": "no-static-questions",
     "WVCH": "no-static-questions",
+    "ZACH": "no-static-questions",
     "ZBUR": "no-static-questions",
+    "ZHOW": "no-static-questions",
     "ZTA": "no-static-questions",
+    "ZWHA": "no-static-questions",
+    "ZWHEN": "no-static-questions",
+    "ZWHO": "no-static-questions",
+    "ZWHR": "no-static-questions",
+    "ZWHY": "no-static-questions",
 }

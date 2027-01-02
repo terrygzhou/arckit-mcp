@@ -2,7 +2,7 @@
 
 Exposes the ArcKit governance harness to MCP-capable agents:
 
-* 101 per-command tools (``arckit.requirements``, ``arckit.oaa_adm_lite``,
+* 115 per-command tools (``arckit.requirements``, ``arckit.oaa_adm_lite``,
   …) that relay each command's intake questions, instructions, and gate
   status to the calling agent (prompt-relay model — the agent runs the LLM
   generation itself).
@@ -580,7 +580,7 @@ def _intake_questions(command: str) -> list[dict]:
             }
         ]
     # KNOWN LIMITATION (F4, docs/agent-loop-checkpoints.md §1.3): the
-    # placeholder floor is intentional by-design — 160 of 177 doc-types are
+    # placeholder floor is intentional by-design — 171 of 188 doc-types are
     # "no-static-questions", so they degrade to one per-code placeholder
     # question here. The server must never return an empty intake list;
     # the invariant test_relay_never_returns_empty_intake pins this.
@@ -628,6 +628,25 @@ def _command_doc_types(key: str) -> list[str]:
         "risk": ["RISK"],
         "sobc": ["SOBC"],
         "principles": ["PRIN"],
+        # Added with the arc-kit sync (strategy chain + ADM phase map +
+        # principles-compliance rewrite + Zachman overlay): these commands
+        # write a single doc-type but have no/only-OPTIONAL gate blocks, so
+        # the F3 gate fallback alone would give [] or the wrong codes.
+        # strategy-planner / strategy-umbrella are orchestrators with no
+        # artefact of their own and intentionally stay on the fallback.
+        "adm-phase-map": ["PHMAP"],
+        "adr-lifecycle": ["ADR"],
+        "principles-compliance": ["PRIN-COMP"],
+        "strategy-plan": ["SPLN"],
+        "strategy-reconcile": ["SREC"],
+        "strategy-roadmap": ["SROAD"],
+        "zachman": ["ZACH"],
+        "zachman-what": ["ZWHA"],
+        "zachman-how": ["ZHOW"],
+        "zachman-where": ["ZWHR"],
+        "zachman-who": ["ZWHO"],
+        "zachman-when": ["ZWHEN"],
+        "zachman-why": ["ZWHY"],
     }
     if name in name_map:
         return name_map[name]
